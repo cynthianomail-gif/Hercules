@@ -819,6 +819,9 @@ const DEFAULT_TIMING = {
     overkillOrbs:     1,     // 用不到的光球（2026-10-21 ned）：1 = 一樣飛去打，超額傷害不扣血、只有火花（爽感）；0 = 原地縮小淡出
     refillAfterOrbs:  1,     // 1 = 光球飛完、打完才補盤（2026-10-21 ned 試）；0 = 光球起飛時同時補盤
     killSettle:       0.60,  // 打死後停頓（2026-10-21 ned）：光球打死怪之後、接機制之前停這麼久（看死亡演出）；這段期間盤面已經補好但先不判定
+    orbAim:           1,     // 準心瞄準（2026-12-17，從卡牌版的重擊瞄準接回光球版）：1 = 這一批光球會打死怪 → 起飛前先壓暗＋準心鎖定目標，瞄準完才飛；0 = 關
+    orbAimTime:       0.60,  // 準心瞄準停留秒數（瞄準完光球才起飛；準心留到致命那顆打到為止）
+    orbAimDim:        0.35,  // 準心瞄準時全畫面壓暗程度（0 = 不壓暗；卡牌版重擊是 0.5）
     heroShort:        0.45,  // 海克力士短版（Lv1/Lv2 的最後一擊）：全版圖停留秒數（全版是 critImage 1.10）
     symWArcane:       1,     // 圖示出現權重（無卡牌模式，2026-10-19）：祕法（Lv.4）
     symWThunder:      0.7,   // 雷霆（宙斯，高分）：2026-10-19 ned 定 0.7（高分圖示出現少一點）
@@ -943,7 +946,8 @@ const TIMING_META = [
     { group: '受擊／擊殺', items: [
         ['hitReact','受擊+血量'], ['hitFlash','受擊閃紅'], ['hitFlashAlpha','閃紅濃度(0~1)', 0, 1, 0.05],
         ['hitShakeAmp','震動幅度(px)', 0, 20, 1], ['hitTiers','受擊分級階數', 1, 5, 1], ['deathSwitch','死亡切換'], ['effectFly','淡出+光效飛行'],
-        ['effectShow','機制展示'], ['effectDimAlpha','機制遮罩(0~1)', 0, 1, 0.05], ['respawnFade','換怪淡入'], ['fgbgCollect','LV4獎勵飛入'], ['hpRefill','局首血量回滿', 0, 2, 0.05], ['heroShort','海克力士短版停留', 0.2, 2, 0.05], ['killSettle','打死後停頓(機制前)', 0, 2, 0.05]] },
+        ['effectShow','機制展示'], ['effectDimAlpha','機制遮罩(0~1)', 0, 1, 0.05], ['respawnFade','換怪淡入'], ['fgbgCollect','LV4獎勵飛入'], ['hpRefill','局首血量回滿', 0, 2, 0.05], ['heroShort','海克力士短版停留', 0.2, 2, 0.05], ['killSettle','打死後停頓(機制前)', 0, 2, 0.05],
+        ['orbAim','準心瞄準(1=會打死才瞄準/0=關)', 0, 1, 1], ['orbAimTime','準心瞄準停留', 0, 2, 0.05], ['orbAimDim','準心瞄準壓暗(0~0.6)', 0, 0.6, 0.05]] },
     { group: 'WILD／機制', items: [
         ['wildSpawn','WILD 生成'], ['wildFlyIn','WILD 飛入'], ['wildStagger','每+1顆錯落'], ['wildShake','著陸震動'],
         ['bigWildSpawn','巨型WILD生成'], ['bigWildFly','巨型WILD飛入'], ['bigWildShake','巨型著陸震動'],
@@ -968,7 +972,7 @@ TIMING_META.forEach(g => g.items.forEach(it => { TIMING_RANGE[it[0]] = [it[2] !=
 let TIMING = { ...DEFAULT_TIMING };
 const NON_GANTT_TIMING = new Set(['popDimAlpha', 'cardPullDist', 'hitFlashAlpha', 'hitShakeAmp', 'effectDimAlpha',
     'atkTier2Mult', 'atkTier3Mult', 'hitTiers', 'refillFastScale',
-    'stoneShare', 'stoneRefillScale', 'hotSpinRate', 'hotBias', 'hotNoStone', 'rtpControl', 'rtpTarget', 'rtpBand', 'rtpBiteStone', 'rtpColdBias', 'maxAttackRounds', 'rechargeRate', 'respawnHpUp', 'noRespawnInSpin', 'cardElemBias', 'fgNoStone', 'fgFixedMonsters', 'fgCardsFromMonsters', 'chargeMinLine', 'fireNeedsTarget', 'cardSame2Rate', 'cardSame3Rate', 'sameTargetRate', 'minMatch', 'clusterMin', 'noCards', 'anyCountMin', 'hpLv1', 'hpLv2', 'hpLv3', 'hpLv4', 'hpBoss', 'upGen1Min', 'upGen1Max', 'upGen2Min', 'upGen2Max', 'upGen3Min', 'upGen3Max', 'upGenSmartRate', 'orbPerSymbol', 'orbStagger', 'comboHold', 'hitTier2At', 'critHpLv1', 'critHpLv2', 'critHpLv3', 'critHpLv4', 'critHpBoss', 'critRate', 'heroFinisher', 'heroMinLv', 'heroShortBelow', 'popTier', 'heroOnJP', 'heroText', 'heroTint', 'nearDeathHp', 'nearDeathGlow', 'refillAfterOrbs', 'overkillOrbs', 'mechAtCascadeEnd', 'deathAtCascadeEnd', 'perWaveHit', 'wild1Min', 'wild1Max', 'wild2Min', 'wild2Max', 'wild3Min', 'wild3Max', 'bigWild2', 'bigWild3', 'symWArcane', 'symWThunder', 'symWHeart', 'symWFlame', 'symWFrost', 'symWEarth', 'jpStage1Min', 'jpStage1Max', 'jpStage2Min', 'jpStage2Max', 'jpStage3Min', 'jpStage3Max', 'cpLowScale', 'cpMidScale', 'cpHighScale',
+    'stoneShare', 'stoneRefillScale', 'hotSpinRate', 'hotBias', 'hotNoStone', 'rtpControl', 'rtpTarget', 'rtpBand', 'rtpBiteStone', 'rtpColdBias', 'maxAttackRounds', 'rechargeRate', 'respawnHpUp', 'noRespawnInSpin', 'cardElemBias', 'fgNoStone', 'fgFixedMonsters', 'fgCardsFromMonsters', 'chargeMinLine', 'fireNeedsTarget', 'cardSame2Rate', 'cardSame3Rate', 'sameTargetRate', 'minMatch', 'clusterMin', 'noCards', 'anyCountMin', 'hpLv1', 'hpLv2', 'hpLv3', 'hpLv4', 'hpBoss', 'upGen1Min', 'upGen1Max', 'upGen2Min', 'upGen2Max', 'upGen3Min', 'upGen3Max', 'upGenSmartRate', 'orbPerSymbol', 'orbStagger', 'comboHold', 'hitTier2At', 'critHpLv1', 'critHpLv2', 'critHpLv3', 'critHpLv4', 'critHpBoss', 'critRate', 'heroFinisher', 'heroMinLv', 'heroShortBelow', 'popTier', 'heroOnJP', 'heroText', 'heroTint', 'nearDeathHp', 'nearDeathGlow', 'refillAfterOrbs', 'overkillOrbs', 'mechAtCascadeEnd', 'deathAtCascadeEnd', 'orbAim', 'orbAimDim', 'perWaveHit', 'wild1Min', 'wild1Max', 'wild2Min', 'wild2Max', 'wild3Min', 'wild3Max', 'bigWild2', 'bigWild3', 'symWArcane', 'symWThunder', 'symWHeart', 'symWFlame', 'symWFrost', 'symWEarth', 'jpStage1Min', 'jpStage1Max', 'jpStage2Min', 'jpStage2Max', 'jpStage3Min', 'jpStage3Max', 'cpLowScale', 'cpMidScale', 'cpHighScale',
     'starW1', 'starW2', 'starW3', 'starW4', 'starW5', 'lv4DirectAbove', 'lv2ConvertMin', 'lv3GenMin', 'lv3GenMax', 'lv3Gen1Count', 'lv1ClearMin', 'lv3StoneWildMin', 'lv3StoneWildWeight', 'genSmartRate', 'lv3GenColors', 'payCurve', 'pay12', 'pay14', 'pay16', 'pt3', 'pt4', 'pt5', 'pt6', 'pt8', 'pt10', 'pt12', 'pt14', 'pt16', 'placeSmart', 'wildSmartRate', 'cardTilt', 'cardFanGap', 'cardFanDrop', 'respawnAfterRound', 'payScale', 'stoneAfterMech', 'killFloorLv1', 'killFloorLv2', 'killFloorLv3']);
 const TIMING_COLORS = ['#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#34d399', '#f97316', '#60a5fa'];
 function isGanttTimingKey(key) {
@@ -1322,6 +1326,7 @@ const FORCE_MENU_ITEMS = [
     { label: '打死Lv2',   type: 'killLv', lv: 2, color: '#22c55e' },
     { label: '打死Lv3',   type: 'killLv', lv: 3, color: '#3b82f6' },
     { label: '打死Lv4',   type: 'killLv', lv: 4, color: '#a855f7' },
+    { label: '準心瞄準',   type: 'aim', lv: 2, color: '#ff2a2a' },   // 2026-12-17：塞一組打死 Lv2，一定先出準心再飛光球（旋鈕 orbAim 關著也會出）
     { label: '爆擊補刀',   type: 'crit', color: '#ff4444' },
     { label: '兩組大地7',  type: 'twoEarth', size: 7, color: '#16a34a' },   // 兩組各 7 顆：第一組打死 Lv1、第二組只給分
     { label: '兩組大地5',  type: 'twoEarth', size: 5, color: '#15803d' },   // 兩組各 5 顆：第一組打到剩 2（不擲爆擊）、第二組飛 2 顆補刀
@@ -1459,6 +1464,7 @@ let forceChain = 0;         // 強開「大地連鎖」劇本的階段：1 落�
 let orbQueue = [];          // 這一波等著放光球的組（依組序）：前一組的光球到齊（含爆擊）後，下一組才依怪物當下剩血決定飛幾顆
 let forceCoinBurst = false; // 強制下一局宙斯血量跨里程碑噴金幣（保留供未來測試）
 let forceKillLv = 0;         // 強開（2026-10-19）：指定打死第幾級（0 = 不限）
+let forceAim = false;        // 強開準心瞄準（2026-12-17）：下一批會打死怪的光球一定先瞄準（不看旋鈕 orbAim）
 let forcedMech = null;       // 強開：打死後指定的機制（upGen／wild／big／direct）
 let forcedMechLv = 0;        // 強開機制要套在哪一級的打死上（0 = 第一隻打死的）；不然同一波先打死的 Lv1 會把機制吃掉
 let forceBigWild = false;       // 強開：指定生成巨型 WILD
@@ -2806,6 +2812,7 @@ function orbArriveHit(fs) {
     if (fs.forced) { amt = Math.max(amt, m.hp); forceKill = false; forceKillLv = 0; forceTargetLv4 = false; }
     if (forceCrit && !fs.isCrit && amt >= m.hp && m.hp > 1) amt = m.hp - 1;   // 強開爆擊補刀：這顆故意打到剩 1 格，讓爆擊流程一定看得到
     const lethal = amt >= m.hp;
+    if (lethal && heavyAim && heavyAim.orb && heavyAim.target === m) heavyAim = null;   // 準心瞄準：致命那顆打到就收
     let tier = !lethal ? 'fast' : (m.jackpot > 0 || getMonsterLevel(m) === 4) ? 'heavy' : 'kill';
     if (lethal && !fs.isCrit && heroWants(m)) {   // 海克力士登場的最後一擊：演出播完才扣血；Lv1/Lv2 用短版（一閃而過、不停格），其餘照重擊規格
         const lv = getMonsterLevel(m);
@@ -2828,6 +2835,7 @@ function orbArriveHit(fs) {
             const lv = getMonsterLevel(m);
             const imgF = TF(TIMING.critImage);
             heroHold = { frames: TF(TIMING.critFlash) + imgF, imgF, m, amt: rem, tier: (m.jackpot > 0 || lv === 4) ? 'heavy' : 'kill', color: fs.color, crit: true, noHero: (TIMING.heroFinisher | 0) === 0, groupOrder: 1e9 + (m.lastGroupOrder || 0) };   // 爆擊打死的排在這一波光球打死的之後
+            if ((TIMING.orbAim | 0) > 0 || forceAim) { forceAim = false; startOrbAim(m); }   // 準心瞄準：爆擊補刀一定打死 → 爆擊演出期間就鎖定，補刀光球打到才收
         }
     }
 }
@@ -2987,9 +2995,38 @@ function groupFullyOverkill(g) {
     const m = g.orbPlan && g.orbPlan.target;
     return !m || m.isDead || (m.hp - (m.pendingDmg || 0)) <= 0;
 }
+// 準心瞄準（2026-12-17，從卡牌版的重擊瞄準接回光球版）：這一批光球（佇列最前面這組＋後面會跟著一起飛的同色組）加起來會打死目標
+// → 起飛前先壓暗＋準心鎖定（沿用 drawHeavyAim），瞄準 orbAimTime 秒才放行；準心留到致命那顆打到（orbArriveHit）才收
+function orbVolleyKillTarget(g) {
+    const m = g.orbPlan && g.orbPlan.target;
+    if (!m || m.isDead || m.hp <= 0 || forceCrit) return null;   // 強開爆擊補刀：這一批故意不打死 → 不瞄準（爆擊那一下另外瞄準）
+    let dmg = m.pendingDmg || 0;
+    for (const q of orbQueue) {
+        if (q !== g && q.elemId !== g.elemId) { if (groupFullyOverkill(q)) continue; break; }
+        const p = q.orbPlan;
+        if (p && p.target === m) dmg += p.forced ? Math.max(p.count, m.hp) : p.count;
+    }
+    return dmg >= m.hp ? m : null;
+}
+function startOrbAim(m) { heavyAim = { target: m, t: 0, orb: true, dim: TIMING.orbAimDim === undefined ? 0.35 : TIMING.orbAimDim }; }
+function orbAimGate() {   // true = 還在瞄準，佇列最前面這一批先不飛
+    const g = orbQueue[0];
+    if (g.aimDone) return false;
+    if (g.aimWait === undefined) {
+        const m = ((TIMING.orbAim | 0) > 0 || forceAim) ? orbVolleyKillTarget(g) : null;
+        if (!m) { g.aimDone = true; return false; }
+        forceAim = false;
+        startOrbAim(m);
+        g.aimWait = TF(TIMING.orbAimTime === undefined ? 0.6 : TIMING.orbAimTime);
+    }
+    if (--g.aimWait > 0) return true;
+    g.aimDone = true;
+    return false;
+}
 function pumpOrbQueue() {
     while (orbQueue.length && groupFullyOverkill(orbQueue[0])) launchGroupOrbs(orbQueue.shift());
     if (!orbQueue.length || orbsInFlight() || heroHold || killSettleT > 0) return;
+    if (orbAimGate()) return;   // 準心瞄準中：這一批先不飛
     const g = orbQueue.shift();
     let offset = launchGroupOrbs(g) * TF(TIMING.orbStagger || 0);
     // 同屬性的組一起飛（2026-10-21 ned）：後面同色的組不等斷點，各自依當下剩血算 n，接在前一組後面成一條光球流；整組超額的也一起
@@ -4447,9 +4484,13 @@ function drawCards() {
 function drawHeavyAim() {
     if (!heavyAim || !heavyAim.target) return;
     const h = heavyAim; h.t++;
+    // 光球版的準心（h.orb）：目標已經沒有排著的組、沒有飛向牠的光球、也不在爆擊演出中 → 收掉（保險，正常是致命那顆打到時收）
+    if (h.orb && !orbQueue.some(q => q.orbPlan && q.orbPlan.target === h.target)
+              && !flyingScores.some(f => f.orbHit && !f.parked && f.previewTarget === h.target)
+              && !(heroHold && heroHold.m === h.target)) { heavyAim = null; return; }
     const k = Math.min(1, h.t / 12);
     ctx.save();
-    ctx.fillStyle = `rgba(0,0,0,${0.5 * k})`;
+    ctx.fillStyle = `rgba(0,0,0,${(h.dim === undefined ? 0.5 : h.dim) * k})`;
     ctx.fillRect(0, 0, 1280, 720);
     const c = monsterArtCenter(h.target);
     const col = (ELEMENTS[h.target.elemId] || WILD_ELEM).color;
@@ -4462,7 +4503,34 @@ function drawHeavyAim() {
     ctx.beginPath(); ctx.arc(c.x, c.y, 150, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = k;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18;
+    if (h.orb) {   // 光球版：紅色瞄準鏡（2026-12-17 使用者給參考圖）——粗外圈＋細內圈、上下左右四個跨圈粗刻度、中間留空的細十字＋中心點；由大縮到定位
+        const col2 = '#ff2a2a';
+        const R = 78 + 50 * (1 - k) + 3 * pulse;
+        ctx.strokeStyle = col2; ctx.fillStyle = col2; ctx.shadowColor = col2; ctx.shadowBlur = 12; ctx.lineCap = 'round';
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();            // 粗外圈
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, R - 9, 0, Math.PI * 2); ctx.stroke();        // 細內圈
+        ctx.lineWidth = 9;
+        for (let i = 0; i < 4; i++) {   // 四個跨圈粗刻度
+            const a = i * Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(c.x + Math.cos(a) * (R - 13), c.y + Math.sin(a) * (R - 13));
+            ctx.lineTo(c.x + Math.cos(a) * (R + 13), c.y + Math.sin(a) * (R + 13));
+            ctx.stroke();
+        }
+        ctx.lineWidth = 2;
+        const g0 = R * 0.12, g1 = R * 0.42;   // 中間十字：中心留空
+        for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2;
+            ctx.beginPath();
+            ctx.moveTo(c.x + Math.cos(a) * g0, c.y + Math.sin(a) * g0);
+            ctx.lineTo(c.x + Math.cos(a) * g1, c.y + Math.sin(a) * g1);
+            ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(c.x, c.y, 4, 0, Math.PI * 2); ctx.fill();   // 中心點
+        ctx.restore();
+        return;
+    }
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18;   // 卡牌版重擊：維持黃色準星
     const R = 95 - 20 * k + 6 * pulse;
     ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 4; i++) {   // 準星四角
@@ -6247,9 +6315,10 @@ function handleInput(clientX, clientY, isClick) {
                                 startModeTransition('✨ BONUS GAME', '10 局獎勵遊戲開始！', '#1c0f00', '#f59e0b');
                                 currentState = STATE.IDLE;
                             }
-                        } else if (item.type === 'killLv' || item.type === 'mech') {
+                        } else if (item.type === 'killLv' || item.type === 'mech' || item.type === 'aim') {
                             // 強開打死指定等級（＋指定機制）：塞一組 5 顆該級顏色的聚集，打死該級怪
                             if (isFG || isBG) return;   // FG／BG 內不接受強開打死（會留到下一局）
+                            if (item.type === 'aim') forceAim = true;   // 準心瞄準：打死前一定先出準心
                             forceKill = true; forceKillLv = item.lv; forcedMech = item.type === 'mech' ? item.mech : null; forcedMechLv = item.type === 'mech' ? item.lv : 0;
                             if (currentState === STATE.IDLE) startSpin();
                         } else if (item.type === 'jp') {
