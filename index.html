@@ -821,6 +821,7 @@ const DEFAULT_TIMING = {
     killSettle:       0.60,  // 打死後停頓（2026-10-21 ned）：光球打死怪之後、接機制之前停這麼久（看死亡演出）；這段期間盤面已經補好但先不判定
     orbAim:           1,     // 準心瞄準（2026-12-17，從卡牌版的重擊瞄準接回光球版）：1 = 這一批光球會打死怪 → 起飛前先壓暗＋準心鎖定目標，瞄準完才飛；0 = 關
     orbAimTime:       0.60,  // 準心瞄準停留秒數（瞄準完光球才起飛；準心留到致命那顆打到為止）
+    orbAimStyle:      0,     // 準心樣式：0 = 紅色瞄準鏡 1 = 鎖定框 2 = 旋轉雷達環 3 = 神紋法陣 4 = 雷電鎖定 5 = 靶心波紋 6 = 地面標記＋箭頭（2026-12-17 候選比較）
     orbAimDim:        0.35,  // 準心瞄準時全畫面壓暗程度（0 = 不壓暗；卡牌版重擊是 0.5）
     heroShort:        0.45,  // 海克力士短版（Lv1/Lv2 的最後一擊）：全版圖停留秒數（全版是 critImage 1.10）
     symWArcane:       1,     // 圖示出現權重（無卡牌模式，2026-10-19）：祕法（Lv.4）
@@ -947,7 +948,7 @@ const TIMING_META = [
         ['hitReact','受擊+血量'], ['hitFlash','受擊閃紅'], ['hitFlashAlpha','閃紅濃度(0~1)', 0, 1, 0.05],
         ['hitShakeAmp','震動幅度(px)', 0, 20, 1], ['hitTiers','受擊分級階數', 1, 5, 1], ['deathSwitch','死亡切換'], ['effectFly','淡出+光效飛行'],
         ['effectShow','機制展示'], ['effectDimAlpha','機制遮罩(0~1)', 0, 1, 0.05], ['respawnFade','換怪淡入'], ['fgbgCollect','LV4獎勵飛入'], ['hpRefill','局首血量回滿', 0, 2, 0.05], ['heroShort','海克力士短版停留', 0.2, 2, 0.05], ['killSettle','打死後停頓(機制前)', 0, 2, 0.05],
-        ['orbAim','準心瞄準(1=會打死才瞄準/0=關)', 0, 1, 1], ['orbAimTime','準心瞄準停留', 0, 2, 0.05], ['orbAimDim','準心瞄準壓暗(0~0.6)', 0, 0.6, 0.05]] },
+        ['orbAim','準心瞄準(1=會打死才瞄準/0=關)', 0, 1, 1], ['orbAimTime','準心瞄準停留', 0, 2, 0.05], ['orbAimDim','準心瞄準壓暗(0~0.6)', 0, 0.6, 0.05], ['orbAimStyle','準心樣式(0瞄準鏡/1鎖定框/2雷達環/3法陣/4雷電/5靶心/6地圈箭頭)', 0, 6, 1]] },
     { group: 'WILD／機制', items: [
         ['wildSpawn','WILD 生成'], ['wildFlyIn','WILD 飛入'], ['wildStagger','每+1顆錯落'], ['wildShake','著陸震動'],
         ['bigWildSpawn','巨型WILD生成'], ['bigWildFly','巨型WILD飛入'], ['bigWildShake','巨型著陸震動'],
@@ -972,7 +973,7 @@ TIMING_META.forEach(g => g.items.forEach(it => { TIMING_RANGE[it[0]] = [it[2] !=
 let TIMING = { ...DEFAULT_TIMING };
 const NON_GANTT_TIMING = new Set(['popDimAlpha', 'cardPullDist', 'hitFlashAlpha', 'hitShakeAmp', 'effectDimAlpha',
     'atkTier2Mult', 'atkTier3Mult', 'hitTiers', 'refillFastScale',
-    'stoneShare', 'stoneRefillScale', 'hotSpinRate', 'hotBias', 'hotNoStone', 'rtpControl', 'rtpTarget', 'rtpBand', 'rtpBiteStone', 'rtpColdBias', 'maxAttackRounds', 'rechargeRate', 'respawnHpUp', 'noRespawnInSpin', 'cardElemBias', 'fgNoStone', 'fgFixedMonsters', 'fgCardsFromMonsters', 'chargeMinLine', 'fireNeedsTarget', 'cardSame2Rate', 'cardSame3Rate', 'sameTargetRate', 'minMatch', 'clusterMin', 'noCards', 'anyCountMin', 'hpLv1', 'hpLv2', 'hpLv3', 'hpLv4', 'hpBoss', 'upGen1Min', 'upGen1Max', 'upGen2Min', 'upGen2Max', 'upGen3Min', 'upGen3Max', 'upGenSmartRate', 'orbPerSymbol', 'orbStagger', 'comboHold', 'hitTier2At', 'critHpLv1', 'critHpLv2', 'critHpLv3', 'critHpLv4', 'critHpBoss', 'critRate', 'heroFinisher', 'heroMinLv', 'heroShortBelow', 'popTier', 'heroOnJP', 'heroText', 'heroTint', 'nearDeathHp', 'nearDeathGlow', 'refillAfterOrbs', 'overkillOrbs', 'mechAtCascadeEnd', 'deathAtCascadeEnd', 'orbAim', 'orbAimDim', 'perWaveHit', 'wild1Min', 'wild1Max', 'wild2Min', 'wild2Max', 'wild3Min', 'wild3Max', 'bigWild2', 'bigWild3', 'symWArcane', 'symWThunder', 'symWHeart', 'symWFlame', 'symWFrost', 'symWEarth', 'jpStage1Min', 'jpStage1Max', 'jpStage2Min', 'jpStage2Max', 'jpStage3Min', 'jpStage3Max', 'cpLowScale', 'cpMidScale', 'cpHighScale',
+    'stoneShare', 'stoneRefillScale', 'hotSpinRate', 'hotBias', 'hotNoStone', 'rtpControl', 'rtpTarget', 'rtpBand', 'rtpBiteStone', 'rtpColdBias', 'maxAttackRounds', 'rechargeRate', 'respawnHpUp', 'noRespawnInSpin', 'cardElemBias', 'fgNoStone', 'fgFixedMonsters', 'fgCardsFromMonsters', 'chargeMinLine', 'fireNeedsTarget', 'cardSame2Rate', 'cardSame3Rate', 'sameTargetRate', 'minMatch', 'clusterMin', 'noCards', 'anyCountMin', 'hpLv1', 'hpLv2', 'hpLv3', 'hpLv4', 'hpBoss', 'upGen1Min', 'upGen1Max', 'upGen2Min', 'upGen2Max', 'upGen3Min', 'upGen3Max', 'upGenSmartRate', 'orbPerSymbol', 'orbStagger', 'comboHold', 'hitTier2At', 'critHpLv1', 'critHpLv2', 'critHpLv3', 'critHpLv4', 'critHpBoss', 'critRate', 'heroFinisher', 'heroMinLv', 'heroShortBelow', 'popTier', 'heroOnJP', 'heroText', 'heroTint', 'nearDeathHp', 'nearDeathGlow', 'refillAfterOrbs', 'overkillOrbs', 'mechAtCascadeEnd', 'deathAtCascadeEnd', 'orbAim', 'orbAimDim', 'orbAimStyle', 'perWaveHit', 'wild1Min', 'wild1Max', 'wild2Min', 'wild2Max', 'wild3Min', 'wild3Max', 'bigWild2', 'bigWild3', 'symWArcane', 'symWThunder', 'symWHeart', 'symWFlame', 'symWFrost', 'symWEarth', 'jpStage1Min', 'jpStage1Max', 'jpStage2Min', 'jpStage2Max', 'jpStage3Min', 'jpStage3Max', 'cpLowScale', 'cpMidScale', 'cpHighScale',
     'starW1', 'starW2', 'starW3', 'starW4', 'starW5', 'lv4DirectAbove', 'lv2ConvertMin', 'lv3GenMin', 'lv3GenMax', 'lv3Gen1Count', 'lv1ClearMin', 'lv3StoneWildMin', 'lv3StoneWildWeight', 'genSmartRate', 'lv3GenColors', 'payCurve', 'pay12', 'pay14', 'pay16', 'pt3', 'pt4', 'pt5', 'pt6', 'pt8', 'pt10', 'pt12', 'pt14', 'pt16', 'placeSmart', 'wildSmartRate', 'cardTilt', 'cardFanGap', 'cardFanDrop', 'respawnAfterRound', 'payScale', 'stoneAfterMech', 'killFloorLv1', 'killFloorLv2', 'killFloorLv3']);
 const TIMING_COLORS = ['#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#34d399', '#f97316', '#60a5fa'];
 function isGanttTimingKey(key) {
@@ -1326,7 +1327,9 @@ const FORCE_MENU_ITEMS = [
     { label: '打死Lv2',   type: 'killLv', lv: 2, color: '#22c55e' },
     { label: '打死Lv3',   type: 'killLv', lv: 3, color: '#3b82f6' },
     { label: '打死Lv4',   type: 'killLv', lv: 4, color: '#a855f7' },
-    { label: '準心瞄準',   type: 'aim', lv: 2, color: '#ff2a2a' },   // 2026-12-17：塞一組打死 Lv2，一定先出準心再飛光球（旋鈕 orbAim 關著也會出）
+    { label: '準心:瞄準鏡', type: 'aim', lv: 2, aimStyle: 0, color: '#ff2a2a' },   // 2026-12-17：塞一組打死 Lv2，一定先出指定樣式的準心再飛光球（旋鈕 orbAim 關著也會出）
+    { label: '準心:雷達環', type: 'aim', lv: 3, aimStyle: 2, color: '#ff5a3a' },
+    { label: '準心:靶心',   type: 'aim', lv: 4, aimStyle: 5, color: '#ff3a6a' },
     { label: '爆擊補刀',   type: 'crit', color: '#ff4444' },
     { label: '兩組大地7',  type: 'twoEarth', size: 7, color: '#16a34a' },   // 兩組各 7 顆：第一組打死 Lv1、第二組只給分
     { label: '兩組大地5',  type: 'twoEarth', size: 5, color: '#15803d' },   // 兩組各 5 顆：第一組打到剩 2（不擲爆擊）、第二組飛 2 顆補刀
@@ -1465,6 +1468,7 @@ let orbQueue = [];          // 這一波等著放光球的組（依組序）：�
 let forceCoinBurst = false; // 強制下一局宙斯血量跨里程碑噴金幣（保留供未來測試）
 let forceKillLv = 0;         // 強開（2026-10-19）：指定打死第幾級（0 = 不限）
 let forceAim = false;        // 強開準心瞄準（2026-12-17）：下一批會打死怪的光球一定先瞄準（不看旋鈕 orbAim）
+let forceAimStyle = -1;      // 強開指定的準心樣式（-1 = 照旋鈕 orbAimStyle）
 let forcedMech = null;       // 強開：打死後指定的機制（upGen／wild／big／direct）
 let forcedMechLv = 0;        // 強開機制要套在哪一級的打死上（0 = 第一隻打死的）；不然同一波先打死的 Lv1 會把機制吃掉
 let forceBigWild = false;       // 強開：指定生成巨型 WILD
@@ -3008,7 +3012,10 @@ function orbVolleyKillTarget(g) {
     }
     return dmg >= m.hp ? m : null;
 }
-function startOrbAim(m) { heavyAim = { target: m, t: 0, orb: true, dim: TIMING.orbAimDim === undefined ? 0.35 : TIMING.orbAimDim }; }
+function startOrbAim(m) {
+    heavyAim = { target: m, t: 0, orb: true, dim: TIMING.orbAimDim === undefined ? 0.35 : TIMING.orbAimDim };
+    if (forceAimStyle >= 0) { heavyAim.style = forceAimStyle; forceAimStyle = -1; }   // 強開指定樣式只用一次
+}
 function orbAimGate() {   // true = 還在瞄準，佇列最前面這一批先不飛
     const g = orbQueue[0];
     if (g.aimDone) return false;
@@ -4495,6 +4502,12 @@ function drawHeavyAim() {
     const c = monsterArtCenter(h.target);
     const col = (ELEMENTS[h.target.elemId] || WILD_ELEM).color;
     const pulse = 0.5 + 0.5 * Math.sin(h.t / 5);
+    const aimStyle = h.style !== undefined ? h.style : (TIMING.orbAimStyle | 0);
+    if (h.orb && (aimStyle === 0 || aimStyle === 2 || aimStyle === 5)) {   // 精緻版三款（2026-12-17）：自己畫光暈，不疊屬性色光
+        drawOrbAimFine(aimStyle, c, h.t);
+        ctx.restore();
+        return;
+    }
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 150);
     g.addColorStop(0, `rgba(255,255,255,${0.35 * k})`); g.addColorStop(0.5, col); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -4503,6 +4516,7 @@ function drawHeavyAim() {
     ctx.beginPath(); ctx.arc(c.x, c.y, 150, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = k;
     ctx.globalCompositeOperation = 'source-over';
+    if (h.orb && aimStyle > 0) { drawOrbAimAlt(aimStyle, c, k, pulse, h.t); ctx.restore(); return; }
     if (h.orb) {   // 光球版：紅色瞄準鏡（2026-12-17 使用者給參考圖）——粗外圈＋細內圈、上下左右四個跨圈粗刻度、中間留空的細十字＋中心點；由大縮到定位
         const col2 = '#ff2a2a';
         const R = 78 + 50 * (1 - k) + 3 * pulse;
@@ -4541,6 +4555,326 @@ function drawHeavyAim() {
         ctx.stroke();
     }
     ctx.restore();
+}
+
+// 準心精緻版三款（2026-12-17 使用者選定：0 紅色瞄準鏡、2 旋轉雷達環、5 靶心波紋，要求「越精緻越好」）
+// 共通：霓虹三層描邊（外暈＋本體＋亮芯）、進場由大縮小回彈、第 16 幀「鎖定」瞬間白閃＋衝擊波圈
+function drawOrbAimFine(style, c, t) {
+    const TAU = Math.PI * 2, RED = '#ff2d2d', CORE = '#ffe2e2';
+    const LOCK = 16;
+    const q = Math.min(1, t / LOCK);
+    const back = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2);   // easeOutBack：0→1 帶一點回彈
+    const scale = 1.7 - 0.7 * back;
+    const alpha = Math.min(1, t / 8);
+    const locked = t >= LOCK;
+    const flash = locked && t < LOCK + 8 ? 1 - (t - LOCK) / 8 : 0;
+    const beat = locked ? 1 + 0.025 * Math.sin((t - LOCK) / 4) : 1;
+    const neon = (path, w, color = RED, core = CORE) => {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.shadowColor = color;
+        ctx.globalAlpha *= 0.28; ctx.lineWidth = w * 3.2; ctx.shadowBlur = 26; path(); ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = color; ctx.shadowColor = color; ctx.lineWidth = w; ctx.shadowBlur = 12; path(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = core; ctx.lineWidth = Math.max(0.8, w * 0.32); path(); ctx.stroke();
+        if (flash > 0) { ctx.globalAlpha *= flash; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = w * 1.4; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 20; path(); ctx.stroke(); }
+        ctx.restore();
+    };
+    const circle = r => () => { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); };
+    const seg = (x1, y1, x2, y2) => () => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); };
+    const label = (text, y) => {
+        if (!locked) return;
+        if (c.y < 360) y = -y;   // 怪獸在畫面上半部：標籤放到準心下方，免得壓到上方宙斯／赫拉的血條
+        const a = Math.min(1, (t - LOCK) / 8);
+        ctx.save();
+        ctx.globalAlpha *= a * (0.75 + 0.25 * Math.sin(t / 3));
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+        const w = ctx.measureText(text).width + 22;
+        ctx.fillStyle = 'rgba(40,0,0,0.65)'; ctx.strokeStyle = RED; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-w / 2, y - 11, w, 22, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd6d6'; ctx.shadowColor = RED; ctx.shadowBlur = 8; ctx.fillText(text, 1, y + 1);
+        ctx.restore();
+    };
+    const shock = R => {   // 鎖定衝擊波
+        if (!locked || t > LOCK + 22) return;
+        const p = (t - LOCK) / 22;
+        ctx.save(); ctx.globalAlpha *= (1 - p);
+        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = RED; ctx.shadowBlur = 20; ctx.lineWidth = 6 * (1 - p) + 1;
+        ctx.beginPath(); ctx.arc(0, 0, R * (1 + 0.9 * p), 0, TAU); ctx.stroke();
+        ctx.restore();
+    };
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    if (style === 0) {
+        // ── 紅色瞄準鏡（精緻版）：鏡片紅暈、粗外圈＋細內圈、72 格刻度環慢轉、四個跨圈粗刻度、45° 角外弧反轉、密位點十字、跳動中心點
+        const R = 80;
+        shock(R);
+        ctx.save(); ctx.scale(scale * beat, scale * beat); ctx.rotate((1 - back) * 0.8);
+        const lens = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+        lens.addColorStop(0, 'rgba(255,60,60,0.10)'); lens.addColorStop(0.75, 'rgba(255,40,40,0.04)'); lens.addColorStop(1, 'rgba(255,40,40,0.22)');
+        ctx.fillStyle = lens; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        neon(circle(R), 5);
+        neon(circle(R - 10), 1.6);
+        ctx.save(); ctx.rotate(t / 220);   // 刻度環
+        ctx.strokeStyle = 'rgba(255,120,120,0.85)'; ctx.shadowColor = RED; ctx.shadowBlur = 4;
+        for (let i = 0; i < 72; i++) {
+            const a = i * TAU / 72, long = i % 6 === 0;
+            ctx.lineWidth = long ? 1.8 : 1;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R - 14), Math.sin(a) * (R - 14));
+            ctx.lineTo(Math.cos(a) * (R - (long ? 24 : 19)), Math.sin(a) * (R - (long ? 24 : 19))); ctx.stroke();
+        }
+        ctx.restore();
+        for (let i = 0; i < 4; i++) {   // 四個跨圈粗刻度
+            const a = i * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
+            neon(seg(ux * (R - 15), uy * (R - 15), ux * (R + 15), uy * (R + 15)), 8);
+        }
+        ctx.save(); ctx.rotate(-t / 90);   // 45° 外弧
+        for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; neon(() => { ctx.beginPath(); ctx.arc(0, 0, R + 20, a - 0.22, a + 0.22); }, 2.6); }
+        ctx.restore();
+        const g0 = R * 0.12, g1 = R * 0.5;   // 中間十字＋密位點
+        for (let i = 0; i < 4; i++) {
+            const a = i * Math.PI / 2, ux = Math.cos(a), uy = Math.sin(a);
+            neon(seg(ux * g0, uy * g0, ux * g1, uy * g1), 1.8);
+            ctx.fillStyle = CORE; ctx.shadowColor = RED; ctx.shadowBlur = 6;
+            [0.24, 0.33, 0.42].forEach(f => { ctx.beginPath(); ctx.arc(ux * R * f - uy * 4, uy * R * f + ux * 4, 1.6, 0, TAU); ctx.fill(); });
+        }
+        ctx.shadowBlur = 16; ctx.shadowColor = RED; ctx.fillStyle = RED;
+        ctx.beginPath(); ctx.arc(0, 0, 4 + 1.5 * Math.sin(t / 4), 0, TAU); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(0, 0, 1.6, 0, TAU); ctx.fill();
+        ctx.restore();
+        label('TARGET LOCKED', -R - 40);
+    } else if (style === 2) {
+        // ── 旋轉雷達環（精緻版）：紅色雷達盤＋同心格線、掃描扇形拖尾、虛線外圈順轉＋刻度、內圈三段弧逆轉、三個帶殘影的三角箭頭收進來、掃描回波
+        const R = 90;
+        shock(R);
+        ctx.save(); ctx.scale(scale * beat, scale * beat);
+        const disk = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+        disk.addColorStop(0, 'rgba(255,40,40,0.14)'); disk.addColorStop(1, 'rgba(255,40,40,0.03)');
+        ctx.fillStyle = disk; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,90,90,0.35)'; ctx.lineWidth = 1;
+        [0.33, 0.66].forEach(f => { ctx.beginPath(); ctx.arc(0, 0, R * f, 0, TAU); ctx.stroke(); });
+        ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.moveTo(0, -R); ctx.lineTo(0, R); ctx.stroke();
+        const sweep = t / 9;   // 掃描扇形
+        if (ctx.createConicGradient) {
+            const cg = ctx.createConicGradient(sweep, 0, 0);
+            cg.addColorStop(0, 'rgba(255,70,70,0)'); cg.addColorStop(0.70, 'rgba(255,70,70,0)'); cg.addColorStop(0.93, 'rgba(255,80,80,0.35)'); cg.addColorStop(1, 'rgba(255,110,110,0.75)');
+            ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        }
+        neon(seg(0, 0, Math.cos(sweep) * R, Math.sin(sweep) * R), 2);
+        const echo = (t % 34) / 34;   // 中心回波
+        ctx.save(); ctx.globalAlpha *= (1 - echo); ctx.strokeStyle = '#ffb3b3'; ctx.lineWidth = 2; ctx.shadowColor = RED; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(0, 0, 6 + echo * R * 0.45, 0, TAU); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.rotate(t / 60);   // 虛線外圈＋刻度
+        ctx.setLineDash([18, 9]); neon(circle(R), 3.6); ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255,120,120,0.8)'; ctx.lineWidth = 1.2;
+        for (let i = 0; i < 36; i++) { const a = i * TAU / 36, l = i % 3 === 0 ? 9 : 5; ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R + 7), Math.sin(a) * (R + 7)); ctx.lineTo(Math.cos(a) * (R + 7 + l), Math.sin(a) * (R + 7 + l)); ctx.stroke(); }
+        ctx.restore();
+        neon(circle(R + 7), 1);
+        for (let i = 0; i < 3; i++) {   // 內圈三段弧（逆轉）
+            const a0 = -t / 22 + i * TAU / 3;
+            neon(() => { ctx.beginPath(); ctx.arc(0, 0, R * 0.6, a0, a0 + Math.PI * 0.4); }, 5);
+        }
+        const arrowR = R + 18 + 60 * (1 - back);   // 三角箭頭＋殘影
+        for (let i = 0; i < 3; i++) {
+            for (let gh = 2; gh >= 0; gh--) {
+                const a = t / 34 - gh * 0.09 + i * TAU / 3 - Math.PI / 2;
+                const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, r0 = arrowR + gh * 4;
+                ctx.save(); ctx.globalAlpha *= gh === 0 ? 1 : 0.35 / gh;
+                ctx.beginPath();
+                ctx.moveTo(ux * r0, uy * r0);
+                ctx.lineTo(ux * (r0 + 24) + px * 12, uy * (r0 + 24) + py * 12);
+                ctx.lineTo(ux * (r0 + 18), uy * (r0 + 18));
+                ctx.lineTo(ux * (r0 + 24) - px * 12, uy * (r0 + 24) - py * 12);
+                ctx.closePath();
+                ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 14; ctx.fill();
+                if (gh === 0) { ctx.strokeStyle = CORE; ctx.lineWidth = 1.2; ctx.shadowBlur = 0; ctx.stroke(); }
+                ctx.restore();
+            }
+        }
+        neon(seg(-12, 0, -4, 0), 2); neon(seg(4, 0, 12, 0), 2); neon(seg(0, -12, 0, -4), 2); neon(seg(0, 4, 0, 12), 2);
+        ctx.fillStyle = '#fff'; ctx.shadowColor = RED; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, TAU); ctx.fill();
+        ctx.restore();
+        label(locked ? 'LOCKED' : 'SCANNING', -R - 46);
+    } else {
+        // ── 靶心波紋（精緻版）：四圈由外往內依序蓋章彈出、紅白相間半透明色帶、外圈刻口虛線慢轉、三道往內收的波紋、中心白熱核心＋四芒星閃光
+        const R = 80;
+        shock(R);
+        ctx.save(); ctx.scale(beat, beat);
+        for (let i = 0; i < 3; i++) {   // 往內收的波紋
+            const p = ((t / 36) + i / 3) % 1;
+            ctx.save(); ctx.globalAlpha *= Math.min(1, p * 1.6) * 0.8;
+            neon(circle(R + 8 + 80 * (1 - p)), 1.6 + 1.6 * p);
+            ctx.restore();
+        }
+        const rings = [1, 0.74, 0.48, 0.24];
+        const ringK = i => { const s = Math.max(0, Math.min(1, (t - i * 3) / 9)); return s <= 0 ? 0 : 1 + 0.45 * Math.pow(1 - s, 2) * (s < 1 ? 1 : 0); };   // 依序彈出
+        for (let i = 0; i < rings.length; i++) {   // 色帶（外→內）
+            const ks = ringK(i); if (!ks) continue;
+            const r0 = R * rings[i] * ks, r1 = i < 3 ? R * rings[i + 1] * ks : 0;
+            ctx.save(); ctx.globalAlpha *= Math.min(1, (t - i * 3) / 4);
+            const red = i % 2 === 0;
+            const gr = ctx.createRadialGradient(0, -r0 * 0.3, r1, 0, 0, r0);
+            gr.addColorStop(0, red ? 'rgba(255,90,90,0.42)' : 'rgba(255,255,255,0.16)');
+            gr.addColorStop(1, red ? 'rgba(200,0,0,0.30)' : 'rgba(255,220,220,0.08)');
+            ctx.fillStyle = gr;
+            ctx.beginPath(); ctx.arc(0, 0, r0, 0, TAU); if (r1 > 0) ctx.arc(0, 0, r1, 0, TAU, true); ctx.fill();
+            neon(circle(r0), i === 0 ? 4.5 : 2.6, RED, i % 2 ? '#ffffff' : CORE);
+            ctx.restore();
+        }
+        ctx.save(); ctx.rotate(-t / 80);   // 外圈刻口虛線
+        ctx.setLineDash([3, 7]); neon(circle(R + 14), 1.4); ctx.setLineDash([]);
+        for (let i = 0; i < 8; i++) {
+            const a = i * TAU / 8, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+            ctx.beginPath(); ctx.moveTo(ux * (R + 8), uy * (R + 8)); ctx.lineTo(ux * (R + 20) + px * 5, uy * (R + 20) + py * 5); ctx.lineTo(ux * (R + 20) - px * 5, uy * (R + 20) - py * 5); ctx.closePath();
+            ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 8; ctx.fill();
+        }
+        ctx.restore();
+        if (t >= 9) {   // 中心白熱核心＋四芒星
+            const core = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.24);
+            core.addColorStop(0, 'rgba(255,255,255,0.95)'); core.addColorStop(0.35, 'rgba(255,120,120,0.9)'); core.addColorStop(1, 'rgba(220,0,0,0.0)');
+            ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, R * 0.24, 0, TAU); ctx.fill();
+            const sz = 12 + 5 * Math.sin(t / 5);
+            ctx.save(); ctx.rotate(t / 30); ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 12;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? sz * 0.22 : sz; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+            ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+        ctx.restore();
+        label('TARGET', -R - 40);
+    }
+    ctx.restore();
+}
+
+// 準心樣式候選（2026-12-17 使用者要三個版本比較；旋鈕 orbAimStyle：0 = 紅色瞄準鏡 1 = 鎖定框 2 = 旋轉雷達環 3 = 神紋法陣）
+// 呼叫時 ctx 已 save、已壓暗＋屬性光暈；k：0→1 進場、pulse：0~1 呼吸、t：已畫幀數
+function drawOrbAimAlt(style, c, k, pulse, t) {
+    const red = '#ff2a2a', gold = '#ffd166';
+    const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = red; ctx.fillStyle = red; ctx.shadowColor = red; ctx.shadowBlur = 14;
+    if (style === 1) {
+        // 鎖定框：四個 L 形角框從外面收進來夾住怪獸，夾緊後閃兩下＋下方「LOCK ON」
+        const locked = t >= 14;
+        const S = 72 + 90 * (1 - k) + (locked ? 2 * pulse : 0), L = 28;
+        if (locked && t < 26 && Math.floor(t / 3) % 2 === 0) ctx.strokeStyle = '#ffffff';   // 夾緊瞬間白閃
+        ctx.lineWidth = 6;
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => {
+            const x = c.x + sx * S, y = c.y + sy * S;
+            ctx.beginPath(); ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); ctx.stroke();
+        });
+        ctx.strokeStyle = red; ctx.lineWidth = 3;
+        [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => {   // 四邊中點往內的小三角
+            const bx = c.x + dx * (S + 4), by = c.y + dy * (S + 4), px = -dy, py = dx;
+            ctx.beginPath(); ctx.moveTo(bx - dx * 14, by - dy * 14); ctx.lineTo(bx + px * 7, by + py * 7); ctx.lineTo(bx - px * 7, by - py * 7); ctx.closePath(); ctx.fill();
+        });
+        ctx.beginPath(); ctx.arc(c.x, c.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (locked) {
+            ctx.shadowBlur = 8; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.globalAlpha = 0.6 + 0.4 * pulse;
+            ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeText('LOCK ON', c.x, c.y - S - 24); ctx.fillText('LOCK ON', c.x, c.y - S - 24);
+        }
+    } else if (style === 2) {
+        // 旋轉雷達環：外圈虛線順時針轉、內圈三段弧逆時針轉，三個三角箭頭從外面收進來指向怪獸
+        const R = 84 + 60 * (1 - k);
+        ctx.lineWidth = 3; ctx.setLineDash([14, 9]); ctx.lineDashOffset = -t * 1.5;
+        ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 6;
+        for (let i = 0; i < 3; i++) {
+            const a0 = -t / 25 + i * Math.PI * 2 / 3;
+            ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.66, a0, a0 + Math.PI * 0.42); ctx.stroke();
+        }
+        for (let i = 0; i < 3; i++) {   // 三角箭頭（尖端朝內）
+            const a = t / 40 + i * Math.PI * 2 / 3 - Math.PI / 2;
+            const r0 = R + 8, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+            ctx.beginPath();
+            ctx.moveTo(c.x + ux * r0, c.y + uy * r0);
+            ctx.lineTo(c.x + ux * (r0 + 22) + px * 11, c.y + uy * (r0 + 22) + py * 11);
+            ctx.lineTo(c.x + ux * (r0 + 22) - px * 11, c.y + uy * (r0 + 22) - py * 11);
+            ctx.closePath(); ctx.fill();
+        }
+        ctx.lineWidth = 2;
+        line(c.x - 14, c.y, c.x + 14, c.y); line(c.x, c.y - 14, c.x, c.y + 14);
+    } else if (style === 4) {
+        // 雷電鎖定（宙斯主題）：怪獸周圍一圈會跳動的電弧，四道閃電從外面劈向圈上，中間白色十字；每 3 幀換一次電弧形狀
+        const R = 82 + 55 * (1 - k);
+        let seed = Math.floor(t / 3) * 9301 + 49297;
+        const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+        ctx.strokeStyle = '#e0f4ff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 20;
+        for (let pass = 0; pass < 2; pass++) {   // 粗的藍光底＋細的白芯
+            ctx.lineWidth = pass ? 2 : 6; ctx.strokeStyle = pass ? '#ffffff' : 'rgba(56,189,248,0.8)';
+            const s0 = seed; ctx.beginPath();
+            for (let i = 0; i <= 36; i++) {
+                const a = i / 36 * Math.PI * 2, rr = R + (i % 36 === 0 ? 0 : (rnd() - 0.5) * 14);
+                if (i === 0) ctx.moveTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr); else ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr);
+            }
+            ctx.stroke(); seed = s0;
+        }
+        for (let i = 0; i < 4; i++) {   // 四道閃電
+            const a = i * Math.PI / 2 + Math.PI / 4;
+            ctx.lineWidth = 3; ctx.strokeStyle = '#fff6b0'; ctx.shadowColor = '#facc15';
+            ctx.beginPath();
+            let r = R + 70; ctx.moveTo(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r);
+            while (r > R + 4) { r -= 14; const j = (rnd() - 0.5) * 0.25; ctx.lineTo(c.x + Math.cos(a + j) * r, c.y + Math.sin(a + j) * r); }
+            ctx.stroke();
+        }
+        ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.lineWidth = 3;
+        line(c.x - 16, c.y, c.x + 16, c.y); line(c.x, c.y - 16, c.x, c.y + 16);
+    } else if (style === 5) {
+        // 靶心波紋：紅白相間的靶心在怪獸身上，外面一圈圈紅色波紋不斷往中心收（像在聚焦）
+        const R = 70 + 40 * (1 - k);
+        for (let i = 0; i < 3; i++) {   // 往內收的波紋
+            const q = ((t / 40) + i / 3) % 1;
+            const rr = R + 90 * (1 - q);
+            ctx.globalAlpha = k * q; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = k;
+        [[1, 5], [0.68, 4], [0.36, 4]].forEach(([f, w]) => { ctx.lineWidth = w; ctx.beginPath(); ctx.arc(c.x, c.y, R * f, 0, Math.PI * 2); ctx.stroke(); });
+        ctx.globalAlpha = k * 0.35; ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = k; ctx.beginPath(); ctx.arc(c.x, c.y, 7 + 2 * pulse, 0, Math.PI * 2); ctx.fill();
+    } else if (style === 6) {
+        // 地面標記＋箭頭（像 MOBA 選目標）：怪獸腳下一個轉動的紅色地圈，頭上一個紅色大箭頭上下彈跳指著牠
+        const gy = c.y + 122, rx = 70 + 40 * (1 - k), ry = rx * 0.32;
+        ctx.lineWidth = 4;
+        ctx.save(); ctx.translate(c.x, gy); ctx.scale(1, ry / rx);
+        ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 8;
+        for (let i = 0; i < 4; i++) { const a0 = t / 30 + i * Math.PI / 2; ctx.beginPath(); ctx.arc(0, 0, rx + 10, a0, a0 + 0.6); ctx.stroke(); }
+        ctx.globalAlpha = 0.25 * k; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        const ay = c.y - 150 - 30 * (1 - k) - 10 * Math.abs(Math.sin(t / 8));   // 箭頭彈跳
+        ctx.lineWidth = 4; ctx.strokeStyle = '#3a0000';
+        ctx.beginPath();
+        ctx.moveTo(c.x, ay + 34); ctx.lineTo(c.x - 26, ay + 6); ctx.lineTo(c.x - 11, ay + 6); ctx.lineTo(c.x - 11, ay - 22);
+        ctx.lineTo(c.x + 11, ay - 22); ctx.lineTo(c.x + 11, ay + 6); ctx.lineTo(c.x + 26, ay + 6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+    } else {
+        // 神紋法陣（希臘神話風）：金色外圈帶 24 刻度慢轉、兩個方框交疊成八角星反向轉、紅色內圈＋中心點
+        const R = 86 + 55 * (1 - k);
+        ctx.strokeStyle = gold; ctx.shadowColor = gold; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(c.x, c.y, R + 9, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 24; i++) {
+            const a = i * Math.PI / 12 + t / 90, long = i % 6 === 0;
+            ctx.lineWidth = long ? 4 : 2;
+            line(c.x + Math.cos(a) * (R - (long ? 14 : 7)), c.y + Math.sin(a) * (R - (long ? 14 : 7)), c.x + Math.cos(a) * R, c.y + Math.sin(a) * R);
+        }
+        ctx.strokeStyle = red; ctx.shadowColor = red; ctx.lineWidth = 3;
+        const sq = R * 0.62;
+        [t / 50, -t / 50 + Math.PI / 4].forEach(rot => {   // 兩個方框交疊、反向旋轉
+            ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(rot);
+            ctx.strokeRect(-sq / Math.SQRT2, -sq / Math.SQRT2, sq * Math.SQRT2, sq * Math.SQRT2);
+            ctx.restore();
+        });
+        ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.3 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, 4, 0, Math.PI * 2); ctx.fill();
+    }
 }
 
 // 打擊光效（改版 2026-10-13）：卡牌撞到怪物瞬間 — 白色核心閃光＋屬性色擴散光環＋放射光芒；爆擊放大 1.6 倍
@@ -6318,7 +6652,7 @@ function handleInput(clientX, clientY, isClick) {
                         } else if (item.type === 'killLv' || item.type === 'mech' || item.type === 'aim') {
                             // 強開打死指定等級（＋指定機制）：塞一組 5 顆該級顏色的聚集，打死該級怪
                             if (isFG || isBG) return;   // FG／BG 內不接受強開打死（會留到下一局）
-                            if (item.type === 'aim') forceAim = true;   // 準心瞄準：打死前一定先出準心
+                            if (item.type === 'aim') { forceAim = true; forceAimStyle = item.aimStyle | 0; }   // 準心瞄準：打死前一定先出指定樣式的準心
                             forceKill = true; forceKillLv = item.lv; forcedMech = item.type === 'mech' ? item.mech : null; forcedMechLv = item.type === 'mech' ? item.lv : 0;
                             if (currentState === STATE.IDLE) startSpin();
                         } else if (item.type === 'jp') {
